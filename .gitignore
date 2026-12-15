@@ -1,0 +1,25 @@
+# Large datasets and cached embeddings/weights
+/data/
+*.root
+*.hdf5
+*.h5
+*.pt
+*.pth
+*.ckpt
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# Environments & OS files
+.venv/
+venv/
+.DS_Store
+*.log

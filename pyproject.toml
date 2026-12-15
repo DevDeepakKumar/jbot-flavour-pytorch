@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jbot-pytorch"
+version = "0.1.0"
+description = "PyTorch implementation of jBOT (arXiv:2601.11719) and EMD similarity pairing (arXiv:2609.17738) for unsupervised jet anomaly detection."
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.1",
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "scikit-learn>=1.3",
+    "pyyaml>=6.0",
+    "tqdm>=4.65",
+]
+
+[project.optional-dependencies]
+hep = [
+    "jetnet>=0.2",
+    "POT>=0.9",
+    "energyflow>=1.3",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

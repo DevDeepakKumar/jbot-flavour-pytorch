@@ -1,0 +1,30 @@
+{
+  "elapsed_sec": 530.31,
+  "rows": {
+    "light_c_b": {
+      "final_pretrain_loss": 9.967729174572488,
+      "pretrain_knn_c_auc": 0.6100421874999999,
+      "pretrain_knn_b_auc": 0.7981343750000001,
+      "pretrain_mahalanobis_c_auc": 0.6094796875,
+      "pretrain_mahalanobis_b_auc": 0.8147437500000001,
+      "finetune_train_acc": 0.7305,
+      "finetune_val_acc": 0.6057778000831604
+    },
+    "light_b": {
+      "final_pretrain_loss": 9.789828238948699,
+      "pretrain_knn_c_auc": 0.58010625,
+      "pretrain_knn_b_auc": 0.7381656249999999,
+      "pretrain_mahalanobis_c_auc": 0.5686765625000001,
+      "pretrain_mahalanobis_b_auc": 0.7568578125000001,
+      "finetune_train_acc": 0.94075,
+      "finetune_val_acc": 0.8830000162124634
+    },
+    "light": {
+      "final_pretrain_loss": 10.165175755818685,
+      "pretrain_knn_c_auc": 0.5435671875,
+      "pretrain_knn_b_auc": 0.6696046874999999,
+      "pretrain_mahalanobis_c_auc": 0.566534375,
+      "pretrain_mahalanobis_b_auc": 0.719459375
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "elapsed_sec": 884.98,
+  "rows": {
+    "g_q_t_w_z": {
+      "final_pretrain_loss": 9.893747548262278,
+      "finetune_train_acc": 0.7688
+    },
+    "t_q_g": {
+      "final_pretrain_loss": 10.31614928409971,
+      "finetune_train_acc": 0.7896
+    },
+    "q_g": {
+      "final_pretrain_loss": 10.457031149613229
+    }
+  }
+}

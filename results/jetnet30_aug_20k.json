@@ -1,0 +1,49 @@
+{
+  "args": {
+    "data_dir": "data/jetnet",
+    "download": false,
+    "variant": "jBOT-S",
+    "mode": "aug",
+    "pairing_mode": "any",
+    "max_train_jets": 20000,
+    "max_ref_jets": 10000,
+    "max_test_jets": 10000,
+    "emd_neighbors": 10,
+    "emd_block_size": 500,
+    "emd_cache": "",
+    "epochs": 15,
+    "batch_size": 256,
+    "lr": 0.0005,
+    "num_prototypes": 256,
+    "knn_k": 10,
+    "device": "auto",
+    "output_json": "/Users/deepak/axis_college/JBOT_test/results/jetnet30_aug_20k.json",
+    "seed": 42
+  },
+  "metrics": {
+    "knn": {
+      "w": 0.72898624,
+      "z": 0.73441991,
+      "t": 0.57045193,
+      "combined": 0.6779526933333333
+    },
+    "cosine": {
+      "w": 0.7299027500000002,
+      "z": 0.73547074,
+      "t": 0.5711080799999999,
+      "combined": 0.67882719
+    },
+    "cosine_centroid": {
+      "w": 0.49978894,
+      "z": 0.5395377800000001,
+      "t": 0.71545554,
+      "combined": 0.58492742
+    },
+    "mahalanobis": {
+      "w": 0.63950128,
+      "z": 0.66973601,
+      "t": 0.7236828599999999,
+      "combined": 0.67764005
+    }
+  }
+}

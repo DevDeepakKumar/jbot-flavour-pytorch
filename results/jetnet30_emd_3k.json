@@ -1,0 +1,49 @@
+{
+  "args": {
+    "data_dir": "data/jetnet",
+    "download": false,
+    "variant": "jBOT-S",
+    "mode": "emd",
+    "pairing_mode": "any",
+    "max_train_jets": 3000,
+    "max_ref_jets": 10000,
+    "max_test_jets": 10000,
+    "emd_neighbors": 10,
+    "emd_block_size": 300,
+    "emd_cache": "/Users/deepak/axis_college/JBOT_test/data/jetnet/emd_cache_3k.pt",
+    "epochs": 15,
+    "batch_size": 128,
+    "lr": 0.0005,
+    "num_prototypes": 256,
+    "knn_k": 10,
+    "device": "auto",
+    "output_json": "/Users/deepak/axis_college/JBOT_test/results/jetnet30_emd_3k.json",
+    "seed": 42
+  },
+  "metrics": {
+    "knn": {
+      "w": 0.7120495400000001,
+      "z": 0.72849643,
+      "t": 0.67151618,
+      "combined": 0.7040207166666667
+    },
+    "cosine": {
+      "w": 0.71211093,
+      "z": 0.72876626,
+      "t": 0.67184511,
+      "combined": 0.7042407666666666
+    },
+    "cosine_centroid": {
+      "w": 0.39187207,
+      "z": 0.43021974,
+      "t": 0.70515795,
+      "combined": 0.5090832533333334
+    },
+    "mahalanobis": {
+      "w": 0.59872755,
+      "z": 0.6294084600000001,
+      "t": 0.7369427900000002,
+      "combined": 0.6550262666666667
+    }
+  }
+}

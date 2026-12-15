@@ -1,0 +1,39 @@
+# Configuration matching jBOT (arXiv:2601.11719) & EMD Pairing (arXiv:2609.17738)
+
+model:
+  variant: "jBOT-S"       # "jBOT-S" (d=32, L=2, H=4) or "jBOT-B" (d=64, L=4, H=6)
+  in_features: 7          # [deta, dphi, log_pt, log_E, log_pt_rel, log_E_rel, dR]
+  max_particles: 30       # 30 (JetNet30) or 150 (JetNet150)
+  num_prototypes: 256     # Prototype head output dimension K (configurable)
+  shared_head: false      # Separate [CLS] and particle projection heads (iBOT style)
+  dropout: 0.0
+
+masking:
+  target_pt_ratio: 0.30   # pT-aware cumulative masking (~30% of jet pT)
+  min_masked: 1
+
+loss:
+  cls_weight: 1.0
+  part_weight: 1.0
+  koleo_weight: 0.1
+  student_temp: 0.1
+  teacher_temp: 0.07
+  center_momentum: 0.9
+  use_sinkhorn: true
+
+training:
+  batch_size: 1024
+  epochs: 50
+  lr: 5.0e-4
+  weight_decay: 1.0e-2
+  ema_momentum_start: 0.996
+  ema_momentum_end: 1.0
+
+emd_pairing:
+  jet_radius: 0.8         # Anti-kT R = 0.8 scaling for EMD
+  num_neighbors: 10       # Top-M smallest EMD neighbors to sample paired view from
+  pairing_mode: "any"     # "any", "same_class", or "same_flavor"
+
+anomaly_detection:
+  knn_k: 5
+  metric: "knn"           # "knn", "cosine", or "mahalanobis"
