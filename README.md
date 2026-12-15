@@ -15,7 +15,7 @@ Clean, modular PyTorch implementation of:
 - `src/jbot/models/transformer.py`: Permutation-equivariant Pre-LN Transformer encoder (`[CLS]` + `[MASK]` tokens, padding-safe attention via `scaled_dot_product_attention`).
 - `src/jbot/models/heads.py`: DINO/iBOT MLP projection head ($2d \to d \to d/2$ L2-normalized bottleneck $\to$ weight-normalized prototypes).
 - `src/jbot/models/jbot.py`: Student–Teacher EMA framework (`build_jbot_s`, `build_jbot_b`).
-- `src/jbot/losses/jbot_loss.py`: Cross-view `[CLS]` distillation + masked-particle distillation + KoLeo entropy regularizer + centering / Sinkhorn-Knopp.
+- `src/jbot/losses/jbot_loss.py`: Cross-view `[CLS]` distillation + masked-particle distillation + KoLeo entropy regularizer + centering / Sinkhorn-Knopp, plus teacher `[CLS]` entropy and centering-norm diagnostics.
 - `src/jbot/eval/anomaly_detection.py`: Zero-classifier `AnomalyDetector` (`knn`, `cosine`, `cosine_centroid`, `mahalanobis`) + ROC-AUC evaluation.
 
 ## Running with `hepenv`
@@ -40,9 +40,28 @@ PYTHONPATH=src /Users/deepak/miniconda3/envs/hepenv/bin/python scripts/plot_tsne
 # Light vs c vs b flavour-tagging dataset (Zenodo 13350327) + Figure 6 t-SNE evolution
 PYTHONPATH=src /Users/deepak/miniconda3/envs/hepenv/bin/python scripts/download_flavour_data.py
 PYTHONPATH=src /Users/deepak/miniconda3/envs/hepenv/bin/python scripts/plot_flavour_tsne.py
+
+# Light vs c vs b ROC & HEP background-rejection curves (unsupervised + fine-tuned)
+PYTHONPATH=src /Users/deepak/miniconda3/envs/hepenv/bin/python scripts/eval_flavour_roc.py
+
+# Figure 4 learning curves (Total loss, L_[CLS], L_Part, L_KoLeo, teacher entropy, centering norm)
+PYTHONPATH=src /Users/deepak/miniconda3/envs/hepenv/bin/python scripts/plot_learning_curves.py --dataset flavour
+PYTHONPATH=src /Users/deepak/miniconda3/envs/hepenv/bin/python scripts/plot_learning_curves.py --dataset jetnet30
 ```
+
+## Verified Results (`results/`)
+
+- **JetNet30 Figure 6 (`jBOT-B`, `aug`, `2,500`/class):** `results/figure6_tsne_evolution.png` (`results/figure6_tsne_summary.json`)
+- **Flavour Figure 6 (`jBOT-B`, `14`-feat, `aug`, `4,000`/class):** `results/flavour_figure6_tsne.png` (`results/flavour_figure6_summary.json`)
+- **Flavour ROC & Rejection (`jBOT-B`, `14`-feat, `12,000`/class train, `8,000`/class test):** `results/flavour_roc_curves.png` (`results/flavour_roc_summary.json`)
+  - Fine-tuned `b` vs. `light`: **AUC `0.9534`**, light rejection **`186.0×` @ 70% eff** (`1,142.9×` @ 50% eff)
+  - Fine-tuned `c` vs. `light`: **AUC `0.7710`** (`3.12×` @ 70% eff)
+  - Pre-trained 3-class $k$-NN (zero labels): `b` vs. `light` **AUC `0.8218`**, `c` vs. `light` **AUC `0.6251`**
+  - Unsupervised `light`-only $k$-NN: `b` vs. `light` **AUC `0.7397`**, `c` vs. `light` **AUC `0.5807`**
+- **Flavour Figure 4 Learning Curves (`jBOT-B`, `14`-feat, `8,000`/class, `30` epochs, EMA centering):** `results/flavour_figure4_learning_curves.png` (`results/flavour_figure4_history.json`)
+  - Total loss `9.8432 → 5.6244`, $\mathcal{L}_{\text{[CLS]}}$ `4.7053 → 1.6904`, $\mathcal{L}_{\text{Part}}$ `5.0641 → 3.9178`, $\mathcal{L}_{\text{KoLeo}}$ `0.7373 → 0.1624`
 
 Optional speedup / real-data packages for `hepenv`:
 - `POT` (`pip install POT`) for fast Cython optimal transport in `emd_pairing.py`
 - `jetnet` (`pip install jetnet`) to load the real LHC JetNet30/150 dataset
-- `uproot` + `awkward` + `matplotlib` to stream the flavour-tagging ROOT files and render Figure 6 t-SNE plots
+- `uproot` + `awkward` + `matplotlib` to stream the flavour-tagging ROOT files and render plots

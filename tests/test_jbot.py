@@ -120,6 +120,8 @@ def test_jbot_backward_and_ema_teacher_update() -> None:
         out = model(f1, v1, m1, f2, v2, m2)
         losses = criterion(out, v1, m1, v2, m2)
         assert torch.isfinite(losses["loss"])
+        assert torch.isfinite(losses["teacher_cls_entropy"])
+        assert float(losses["teacher_cls_center_norm"].item()) >= 0.0
         losses["loss"].backward()
 
         # Also verify Sinkhorn-Knopp teacher normalization path.

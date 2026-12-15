@@ -147,6 +147,13 @@ class JBOTLoss(nn.Module):
             if t_part_collect:
                 self._update_center(self.part_center, torch.cat(t_part_collect, dim=0))
 
+        with torch.no_grad():
+            h1 = -(p_t1 * torch.log(torch.clamp(p_t1, min=1e-12))).sum(dim=-1).mean()
+            h2 = -(p_t2 * torch.log(torch.clamp(p_t2, min=1e-12))).sum(dim=-1).mean()
+            teacher_cls_entropy = 0.5 * (h1 + h2)
+            teacher_cls_center_norm = torch.linalg.vector_norm(self.cls_center)
+            teacher_part_center_norm = torch.linalg.vector_norm(self.part_center)
+
         total = (
             self.cls_weight * loss_cls
             + self.part_weight * loss_part
@@ -157,4 +164,7 @@ class JBOTLoss(nn.Module):
             "loss_cls": loss_cls,
             "loss_part": loss_part,
             "loss_koleo": loss_koleo,
+            "teacher_cls_entropy": teacher_cls_entropy,
+            "teacher_cls_center_norm": teacher_cls_center_norm,
+            "teacher_part_center_norm": teacher_part_center_norm,
         }
