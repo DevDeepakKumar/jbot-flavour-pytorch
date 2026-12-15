@@ -17,6 +17,8 @@ from jbot.data.flavour_dataset import (
     FlavourCloudSplit,
     augment_flavour_batch,
     compute_flavour_features,
+    compute_flavour_features_v2,
+    compute_lifetime_signed_ip,
     load_flavour_root_split,
 )
 from jbot.data.jetnet_dataset import JetCloudSplit, load_jetnet30_split
@@ -38,5 +40,7 @@ __all__ = [
     "FlavourCloudSplit",
     "augment_flavour_batch",
     "compute_flavour_features",
+    "compute_flavour_features_v2",
+    "compute_lifetime_signed_ip",
     "load_flavour_root_split",
 ]

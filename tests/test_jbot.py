@@ -8,7 +8,12 @@ import torch
 from jbot.data.augmentations import augment_jet_batch, collinear_split, rotate_jet
 from jbot.data.emd_pairing import EMDPairDataset, compute_jet_emd, precompute_emd_neighbors
 from jbot.data.features import RobustFeatureScaler, compute_particle_features, generate_synthetic_jets
-from jbot.data.flavour_dataset import augment_flavour_batch, compute_flavour_features
+from jbot.data.flavour_dataset import (
+    augment_flavour_batch,
+    compute_flavour_features,
+    compute_flavour_features_v2,
+    compute_lifetime_signed_ip,
+)
 from jbot.data.jetnet_dataset import load_jetnet30_split
 from jbot.data.masking import compute_pt_aware_mask
 from jbot.eval.anomaly_detection import AnomalyDetector, compute_roc_auc
@@ -175,6 +180,17 @@ def test_flavour_14_features_and_augmentations() -> None:
     m1 = compute_pt_aware_mask(a_pt, valid, 0.30)
     out = model(feats, valid, m1, feats, valid, m1)
     assert out["student_1"]["cls_emb"].shape == (8, 64)
+
+    d0_s, z0_s = compute_lifetime_signed_ip(eta, phi, d0, z0)
+    assert torch.allclose(d0_s.abs(), d0.abs())
+    assert torch.allclose(z0_s.abs(), z0.abs())
+    jet_pt = torch.full((8,), 60.0)
+    feats18 = compute_flavour_features_v2(
+        eta, phi, pt, valid, d0_s, z0_s, d0err, z0err, chg, jet_pt, d0err, d0err, d0err
+    )
+    assert feats18.shape == (8, 20, 18)
+    assert torch.isfinite(feats18).all()
+    assert torch.all(feats18[~valid] == 0.0)
 
 
 def test_real_jetnet30_loader_if_present() -> None:

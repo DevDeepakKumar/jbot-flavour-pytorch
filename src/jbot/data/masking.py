@@ -11,7 +11,7 @@ def compute_pt_aware_mask(
     target_pt_ratio: float = 0.30,
     min_masked: int = 1,
 ) -> torch.Tensor:
-    """Mask random constituents until cumulative pT is closest to `target_pt_ratio`.
+    """Vectorized masking of random constituents until cumulative pT ~= `target_pt_ratio`.
 
     Algorithm (Section 2 of arXiv:2601.11719):
       1. Randomly permute the valid constituent indices of each jet.
@@ -29,43 +29,53 @@ def compute_pt_aware_mask(
     Returns:
         Boolean mask [B, N_p] where True indicates a masked constituent.
     """
-    batch_size, max_particles = pt.shape
-    mask = torch.zeros(batch_size, max_particles, dtype=torch.bool, device=pt.device)
+    bsz, max_particles = pt.shape
+    device = pt.device
+    valid = valid_mask.to(dtype=torch.bool)
+    n_valid = valid.sum(dim=-1)  # [B]
 
-    for b in range(batch_size):
-        valid_idx = torch.nonzero(valid_mask[b], as_tuple=False).squeeze(-1)
-        n_valid = valid_idx.numel()
-        if n_valid <= 1:
-            continue
+    # Assign random scores in [0, 1) to valid tokens and 2.0 to padded tokens so valid come first.
+    rand_scores = torch.rand(bsz, max_particles, device=device)
+    sort_keys = torch.where(valid, rand_scores, torch.full_like(rand_scores, 2.0))
+    perm = torch.argsort(sort_keys, dim=-1)  # [B, N_p]
 
-        perm = valid_idx[torch.randperm(n_valid, device=pt.device)]
-        perm_pt = torch.clamp(pt[b, perm], min=0.0)
-        total_pt = float(perm_pt.sum().item())
-        if total_pt <= 0.0:
-            n_choose = max(min_masked, int(round(target_pt_ratio * n_valid)))
-            n_choose = min(n_choose, n_valid - 1)
-            mask[b, perm[:n_choose]] = True
-            continue
+    pt_valid = torch.clamp(pt, min=0.0) * valid.to(dtype=pt.dtype)
+    total_pt = pt_valid.sum(dim=-1, keepdim=True)  # [B, 1]
+    has_pt = total_pt > 0.0
 
-        cum_frac = torch.cumsum(perm_pt / total_pt, dim=0)
-        # First index where cum_frac >= target_pt_ratio.
-        above = torch.nonzero(cum_frac >= target_pt_ratio, as_tuple=False).squeeze(-1)
-        if above.numel() == 0:
-            k_after = n_valid - 1
-            k_before = max(1, k_after)
-        else:
-            idx_cross = int(above[0].item())
-            k_after = idx_cross + 1
-            k_before = idx_cross
+    # Fallback uniform weights when total_pt == 0.
+    uniform_w = valid.to(dtype=pt.dtype) / torch.clamp(n_valid.unsqueeze(-1).to(dtype=pt.dtype), min=1.0)
+    norm_pt = torch.where(has_pt, pt_valid / torch.clamp(total_pt, min=1e-12), uniform_w)
 
-        # Clamp so at least min_masked are masked and at least 1 particle stays visible.
-        k_after = min(max(k_after, min_masked), n_valid - 1)
-        k_before = min(max(k_before, min_masked), n_valid - 1)
+    ordered_pt = torch.gather(norm_pt, dim=-1, index=perm)
+    cum_frac = torch.cumsum(ordered_pt, dim=-1)  # [B, N_p]
 
-        err_after = abs(float(cum_frac[k_after - 1].item()) - target_pt_ratio)
-        err_before = abs(float(cum_frac[k_before - 1].item()) - target_pt_ratio)
-        k_best = k_before if err_before <= err_after else k_after
+    # For each jet, find first position crossing target_pt_ratio.
+    crossed = cum_frac >= target_pt_ratio
+    # argmax returns first True index (or 0 if all False -> handle via any()).
+    idx_cross = torch.argmax(crossed.to(dtype=torch.int64), dim=-1)
+    any_cross = crossed.any(dim=-1)
 
-        mask[b, perm[:k_best]] = True
+    max_k = torch.clamp(n_valid - 1, min=0)
+    k_after = torch.where(any_cross, idx_cross + 1, max_k)
+    k_before = torch.where(any_cross, idx_cross, max_k)
 
-    return mask
+    min_k = torch.clamp(torch.full_like(n_valid, min_masked), max=max_k)
+    k_after = torch.clamp(k_after, min=min_k, max=max_k)
+    k_before = torch.clamp(k_before, min=min_k, max=max_k)
+
+    # Evaluate cumulative pT errors at k_before and k_after (1-indexed lengths -> 0-indexed gather).
+    idx_a = torch.clamp(k_after - 1, min=0).unsqueeze(-1)
+    idx_b = torch.clamp(k_before - 1, min=0).unsqueeze(-1)
+    err_after = (torch.gather(cum_frac, dim=-1, index=idx_a).squeeze(-1) - target_pt_ratio).abs()
+    err_before = (torch.gather(cum_frac, dim=-1, index=idx_b).squeeze(-1) - target_pt_ratio).abs()
+
+    k_best = torch.where(err_before <= err_after, k_before, k_after)
+    k_best = torch.where(n_valid > 1, k_best, torch.zeros_like(k_best))
+
+    ranks = torch.arange(max_particles, device=device).unsqueeze(0)  # [1, N_p]
+    ordered_mask = (ranks < k_best.unsqueeze(-1)) & (ranks < n_valid.unsqueeze(-1))
+
+    mask = torch.zeros(bsz, max_particles, dtype=torch.bool, device=device)
+    mask.scatter_(dim=-1, index=perm, src=ordered_mask)
+    return mask & valid
