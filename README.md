@@ -54,7 +54,7 @@ PYTHONPATH=src /Users/deepak/miniconda3/envs/hepenv/bin/python scripts/run_paper
 
 ## Standalone End-to-End Notebooks
 
-- [`jbot_jetnet30_end_to_end.ipynb`](jbot_jetnet30_end_to_end.ipynb): Self-contained JetNet30 (`g, q, W, Z, t`) `jBOT-B` notebook (`PRETRAIN_EPOCHS = 50`, `TRAIN_PER_CLASS = 4000`) covering both `aug` and `emd` similarity pairing, Figure 4, Figure 6, `aug` vs. `emd` anomaly detection ROC curves, and `1% / 10% / 100%` label efficiency.
+- [`jbot_jetnet30_end_to_end.ipynb`](jbot_jetnet30_end_to_end.ipynb) [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/DevDeepakKumar/jbot-flavour-pytorch/blob/main/jbot_jetnet30_end_to_end.ipynb): Self-contained Colab-ready JetNet30 (`g, q, W, Z, t`) `jBOT-B` notebook (`PRETRAIN_EPOCHS = 50`, `TRAIN_PER_CLASS = 4000`, direct Zenodo download with no `jetnet` dependency conflicts) covering both `aug` and `emd` similarity pairing, Figure 4, Figure 6, `aug` vs. `emd` anomaly detection ROC curves, and `1% / 10% / 100%` label efficiency.
 - [`jbot_flavour_end_to_end.ipynb`](jbot_flavour_end_to_end.ipynb): Self-contained, beginner-friendly notebook with a Markdown explanation cell before every code cell, covering Zenodo 13350327 downloads, ROOT streaming, 18-feature lifetime-signed IP engineering, `jBOT-B` self-distillation, $k$-NN/Mahalanobis anomaly detection, `1% / 10% / 100%` fine-tuning vs. from-scratch training, and all 4 paper plots.
 
 ## Verified Results (`results/`)
