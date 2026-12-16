@@ -47,7 +47,14 @@ PYTHONPATH=src /Users/deepak/miniconda3/envs/hepenv/bin/python scripts/eval_flav
 # Figure 4 learning curves (Total loss, L_[CLS], L_Part, L_KoLeo, teacher entropy, centering norm)
 PYTHONPATH=src /Users/deepak/miniconda3/envs/hepenv/bin/python scripts/plot_learning_curves.py --dataset flavour
 PYTHONPATH=src /Users/deepak/miniconda3/envs/hepenv/bin/python scripts/plot_learning_curves.py --dataset jetnet30
+
+# Complete 100-epoch paper evaluation suite (Step A 18-feat signed-IP + all 4 figures)
+PYTHONPATH=src /Users/deepak/miniconda3/envs/hepenv/bin/python scripts/run_paper_suite_100ep.py
 ```
+
+## Standalone End-to-End Notebook
+
+- [`jbot_flavour_end_to_end.ipynb`](jbot_flavour_end_to_end.ipynb): Self-contained, beginner-friendly notebook with a Markdown explanation cell before every code cell, covering Zenodo 13350327 downloads, ROOT streaming, 18-feature lifetime-signed IP engineering, `jBOT-B` self-distillation, $k$-NN/Mahalanobis anomaly detection, `1% / 10% / 100%` fine-tuning vs. from-scratch training, and all 4 paper plots.
 
 ## Verified Results (`results/`)
 
