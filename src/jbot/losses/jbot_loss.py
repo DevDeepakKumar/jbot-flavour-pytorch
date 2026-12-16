@@ -127,8 +127,12 @@ class JBOTLoss(nn.Module):
 
         for s_out, t_out, m_sel in ((s1, t1, m1), (s2, t2, m2)):
             if m_sel.any():
-                s_tok = s_out["part_logits"][m_sel]
-                t_tok = t_out["part_logits"][m_sel]
+                if "part_logits_masked" in s_out:
+                    s_tok = s_out["part_logits_masked"]
+                    t_tok = t_out["part_logits_masked"]
+                else:
+                    s_tok = s_out["part_logits"][m_sel]
+                    t_tok = t_out["part_logits"][m_sel]
                 p_tok = self._teacher_probs(t_tok, self.part_center)
                 part_losses.append(self._cross_entropy(s_tok, p_tok, self.student_temp).mean())
                 t_part_collect.append(t_tok)

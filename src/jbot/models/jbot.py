@@ -83,16 +83,24 @@ class JBOTBranch(nn.Module):
         features: torch.Tensor,
         valid_mask: torch.Tensor,
         particle_mask: torch.Tensor | None = None,
+        eval_part_mask: torch.Tensor | None = None,
     ) -> Dict[str, torch.Tensor]:
         cls_emb, part_emb = self.backbone(features, valid_mask, particle_mask=particle_mask)
         cls_logits = self.cls_head(cls_emb)
-        part_logits = self.part_head(part_emb)
-        return {
+        out: Dict[str, torch.Tensor] = {
             "cls_emb": cls_emb,
             "part_emb": part_emb,
             "cls_logits": cls_logits,
-            "part_logits": part_logits,
         }
+        if eval_part_mask is not None:
+            out["part_logits_masked"] = (
+                self.part_head(part_emb[eval_part_mask])
+                if eval_part_mask.any()
+                else cls_logits.new_zeros((0, cls_logits.shape[-1]))
+            )
+        else:
+            out["part_logits"] = self.part_head(part_emb)
+        return out
 
 
 class JBOTModel(nn.Module):
@@ -131,11 +139,13 @@ class JBOTModel(nn.Module):
         mask_2: torch.Tensor,
     ) -> Dict[str, Dict[str, torch.Tensor]]:
         """Run student (masked) and teacher (unmasked) forward passes on two views."""
-        student_1 = self.student(feat_1, valid_1, particle_mask=mask_1)
-        student_2 = self.student(feat_2, valid_2, particle_mask=mask_2)
+        sel_1 = mask_1 & valid_1
+        sel_2 = mask_2 & valid_2
+        student_1 = self.student(feat_1, valid_1, particle_mask=mask_1, eval_part_mask=sel_1)
+        student_2 = self.student(feat_2, valid_2, particle_mask=mask_2, eval_part_mask=sel_2)
         with torch.no_grad():
-            teacher_1 = self.teacher(feat_1, valid_1, particle_mask=None)
-            teacher_2 = self.teacher(feat_2, valid_2, particle_mask=None)
+            teacher_1 = self.teacher(feat_1, valid_1, particle_mask=None, eval_part_mask=sel_1)
+            teacher_2 = self.teacher(feat_2, valid_2, particle_mask=None, eval_part_mask=sel_2)
         return {
             "student_1": student_1,
             "student_2": student_2,
